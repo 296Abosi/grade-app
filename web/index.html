@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Grade Calculator GUI</title>
+</head>
+<body>
+  <h1>Grade Calculator</h1>
+  <form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" id="fileInput" name="file" accept=".csv,.xlsx,.txt" />
+    <button type="submit">Upload & Process</button>
+  </form>
+  <p id="status"></p>
+  <p><a href="grades_output.xlsx" download>Download Processed Grades</a></p>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById('fileInput');
+      if (!fileInput.files.length) {
+        status.textContent = 'Please select a file first.';
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const response = await fetch('/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': file.type },
+        body: await file.arrayBuffer()
+      });
+
+      status.textContent = await response.text();
+    });
+  </script>
+</body>
+</html>
